@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sleekblue Media Houz — Share your experience</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0B1E3D;
+    --blue:#2F6FED;
+    --blue-dim:#DCE8FD;
+    --ice:#F5F8FC;
+    --slate:#5B6B82;
+    --gold:#E8A33D;
+    --gold-dim:#FBEBD2;
+    --white:#FFFFFF;
+    --line:#E1E7F0;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Inter',sans-serif;
+    background:var(--ice);
+    color:var(--navy);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:32px 16px;
+    transition:background 0.6s ease;
+  }
+  .card{
+    width:100%;
+    max-width:440px;
+    background:var(--white);
+    border-radius:20px;
+    border:1px solid var(--line);
+    padding:36px 32px 32px;
+    box-shadow:0 1px 2px rgba(11,30,61,0.04);
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:28px;
+  }
+  .brand-mark{
+    width:36px;height:36px;border-radius:10px;
+    background:linear-gradient(135deg,var(--blue),var(--navy));
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;color:#fff;font-size:16px;
+    flex-shrink:0;
+  }
+  .brand-name{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;
+    font-size:15px;
+    letter-spacing:0.02em;
+    color:var(--navy);
+  }
+  .brand-sub{
+    font-size:11px;
+    color:var(--slate);
+    margin-top:1px;
+  }
+  h1{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:22px;
+    font-weight:600;
+    line-height:1.3;
+    margin:0 0 6px;
+  }
+  .lede{
+    font-size:14px;
+    color:var(--slate);
+    margin:0 0 26px;
+    line-height:1.5;
+  }
+  .stars{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    margin:0 0 8px;
+  }
+  .star{
+    width:44px;height:44px;
+    cursor:pointer;
+    color:var(--line);
+    transition:color 0.15s ease, transform 0.15s ease;
+  }
+  .star svg{width:100%;height:100%;}
+  .star.filled{color:var(--gold);}
+  .star:hover{transform:scale(1.08);}
+  .rating-label{
+    text-align:center;
+    font-size:13px;
+    color:var(--slate);
+    min-height:18px;
+    margin-bottom:24px;
+    font-weight:500;
+  }
+  label.field-label{
+    display:block;
+    font-size:13px;
+    font-weight:500;
+    color:var(--navy);
+    margin:0 0 6px;
+  }
+  input[type=text], textarea{
+    width:100%;
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    padding:10px 12px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    background:var(--ice);
+    color:var(--navy);
+    margin-bottom:16px;
+    resize:none;
+  }
+  input[type=text]:focus, textarea:focus{
+    outline:none;
+    border-color:var(--blue);
+    background:#fff;
+  }
+  textarea{min-height:80px;}
+  button.submit{
+    width:100%;
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:14px;
+    color:#fff;
+    background:var(--navy);
+    border:none;
+    border-radius:10px;
+    padding:13px;
+    cursor:pointer;
+    transition:background 0.15s ease, opacity 0.15s ease;
+  }
+  button.submit:hover{background:var(--blue);}
+  button.submit:disabled{opacity:0.5;cursor:default;}
+  .hidden{display:none;}
+  .branch{
+    text-align:center;
+  }
+  .branch-icon{
+    width:52px;height:52px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    margin:0 auto 16px;
+    font-size:24px;
+  }
+  .branch.positive .branch-icon{background:var(--gold-dim);color:var(--gold);}
+  .branch.negative .branch-icon{background:var(--blue-dim);color:var(--blue);}
+  .branch h2{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:18px;
+    font-weight:600;
+    margin:0 0 6px;
+  }
+  .branch p{
+    font-size:13.5px;
+    color:var(--slate);
+    line-height:1.55;
+    margin:0 0 22px;
+  }
+  .link-row{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .link-btn{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    padding:12px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    background:var(--ice);
+    color:var(--navy);
+    font-size:13.5px;
+    font-weight:500;
+    text-decoration:none;
+    transition:border-color 0.15s ease, background 0.15s ease;
+  }
+  .link-btn:hover{border-color:var(--blue);background:#fff;}
+  .contact-row{
+    display:flex;
+    gap:10px;
+  }
+  .contact-row .link-btn{flex:1;}
+  .footer-note{
+    font-size:11px;
+    color:var(--slate);
+    text-align:center;
+    margin-top:22px;
+  }
+</style>
+</head>
+<body id="page-body">
+
+<div class="card">
+
+  <div class="brand">
+    <div class="brand-mark">SB</div>
+    <div>
+      <div class="brand-name">Sleekblue Media Houz</div>
+      <div class="brand-sub">Owerri, Imo</div>
+    </div>
+  </div>
+
+  <div id="form-step">
+    <h1>How was your experience?</h1>
+    <p class="lede">Your feedback helps us improve. This takes less than a minute.</p>
+
+    <div class="stars" id="stars">
+      <span class="star" data-value="1"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg></span>
+      <span class="star" data-value="2"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg></span>
+      <span class="star" data-value="3"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg></span>
+      <span class="star" data-value="4"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg></span>
+      <span class="star" data-value="5"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg></span>
+    </div>
+    <div class="rating-label" id="rating-label">Tap a star to rate us</div>
+
+    <label class="field-label" for="name">Your name (optional)</label>
+    <input type="text" id="name" placeholder="Name">
+
+    <label class="field-label" for="comment">Tell us more (optional)</label>
+    <textarea id="comment" placeholder="What stood out, or what could we do better?"></textarea>
+
+    <button class="submit" id="submit-btn" disabled>Submit feedback</button>
+  </div>
+
+  <div id="positive-step" class="branch positive hidden">
+    <div class="branch-icon">&#9733;</div>
+    <h2>Thank you!</h2>
+    <p>We're thrilled you had a great experience. Would you mind sharing it publicly? It helps other customers find us.</p>
+    <div class="link-row" id="positive-links"></div>
+  </div>
+
+  <div id="negative-step" class="branch negative hidden">
+    <div class="branch-icon">&#9993;</div>
+    <h2>Thanks for telling us</h2>
+    <p>We're sorry your experience wasn't great. A manager has been notified and will reach out directly to make it right.</p>
+    <div class="contact-row">
+      <a class="link-btn" id="whatsapp-link" href="#">WhatsApp us</a>
+      <a class="link-btn" id="email-link" href="#">Email us</a>
+    </div>
+  </div>
+
+  <div class="footer-note">Every response is recorded — nothing is deleted or hidden from our team.</div>
+
+</div>
+
+<script>
+  // ===================== CONFIGURE THESE =====================
+  const CONFIG = {
+    // Google Form "formResponse" action URL and entry IDs.
+    // Get these by opening your Form's pre-fill link or inspecting the live form's HTML.
+    formActionUrl: "https://docs.google.com/forms/d/e/1FAIpQLScEMX2TDbo89gm3PiOb4ha2A_SRNCq5C9Q8S5__m89HlVotFw/formResponse",
+    entryRating:   "entry.2086341305",
+    entryName:     "entry.2053946006",
+    entryComment:  "entry.1284492101",
+
+    // Threshold: ratings >= this go to the positive/public branch
+    positiveThreshold: 4,
+
+    // Public links shown for positive reviews
+    publicLinks: [
+      { label: "Review us on Google", url: "https://www.google.com/search?q=Sleekblue+Media+Houz+Owerri" },
+      { label: "Follow us on Instagram", url: "https://www.instagram.com/sleekbluemediahouz/" },
+      { label: "Follow us on Facebook", url: "https://www.facebook.com/sleekbluemediahouz/" },
+      { label: "Message us on WhatsApp", url: "https://wa.me/2348065275264" },
+      { label: "Visit our website", url: "https://www.sleekbluemedia.com" }
+    ],
+
+    // Private contact for negative reviews
+    whatsappNumber: "2348065275264",
+    email: "sleekbluemedia@gmail.com"
+  };
+  // =============================================================
+
+  let selectedRating = 0;
+  const stars = document.querySelectorAll('.star');
+  const ratingLabel = document.getElementById('rating-label');
+  const submitBtn = document.getElementById('submit-btn');
+  const body = document.getElementById('page-body');
+  const labels = ["", "Poor", "Fair", "Good", "Very good", "Excellent"];
+
+  stars.forEach(star => {
+    star.addEventListener('click', () => {
+      selectedRating = parseInt(star.dataset.value, 10);
+      stars.forEach(s => s.classList.toggle('filled', parseInt(s.dataset.value,10) <= selectedRating));
+      ratingLabel.textContent = labels[selectedRating];
+      submitBtn.disabled = false;
+      const warmth = selectedRating / 5;
+      body.style.background = `linear-gradient(180deg, rgba(232,163,61,${warmth*0.06}) 0%, #F5F8FC 260px)`;
+    });
+  });
+
+  submitBtn.addEventListener('click', () => {
+    if (!selectedRating) return;
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Sending...";
+
+    const name = document.getElementById('name').value;
+    const comment = document.getElementById('comment').value;
+
+    // Submit via a hidden iframe + real <form> POST.
+    // This avoids fetch/FormData entirely, so it works reliably across
+    // browsers and preview environments, and doesn't need CORS permission.
+    let iframe = document.getElementById('hidden-submit-frame');
+    if (!iframe) {
+      iframe = document.createElement('iframe');
+      iframe.name = 'hidden-submit-frame';
+      iframe.id = 'hidden-submit-frame';
+      iframe.style.display = 'none';
+      document.body.appendChild(iframe);
+    }
+
+    const hiddenForm = document.createElement('form');
+    hiddenForm.action = CONFIG.formActionUrl;
+    hiddenForm.method = 'POST';
+    hiddenForm.target = 'hidden-submit-frame';
+
+    function addField(name, value) {
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = name;
+      input.value = value;
+      hiddenForm.appendChild(input);
+    }
+
+    addField(CONFIG.entryRating, String(selectedRating));
+    if (CONFIG.entryName) addField(CONFIG.entryName, name);
+    if (CONFIG.entryComment) addField(CONFIG.entryComment, comment);
+
+    document.body.appendChild(hiddenForm);
+    hiddenForm.submit();
+    hiddenForm.remove();
+
+    document.getElementById('form-step').classList.add('hidden');
+
+    if (selectedRating >= CONFIG.positiveThreshold) {
+      const container = document.getElementById('positive-links');
+      CONFIG.publicLinks.forEach(l => {
+        const a = document.createElement('a');
+        a.className = 'link-btn';
+        a.href = l.url;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = l.label;
+        container.appendChild(a);
+      });
+      document.getElementById('positive-step').classList.remove('hidden');
+    } else {
+      document.getElementById('whatsapp-link').href = `https://wa.me/${CONFIG.whatsappNumber}`;
+      document.getElementById('email-link').href = `mailto:${CONFIG.email}`;
+      document.getElementById('negative-step').classList.remove('hidden');
+    }
+  });
+</script>
+
+</body>
+</html>
