@@ -234,24 +234,17 @@
     <button class="submit" id="submit-btn" disabled>Submit feedback</button>
   </div>
 
-  <div id="positive-step" class="branch positive hidden">
+  <div id="thanks-step" class="branch hidden">
     <div class="branch-icon">&#9733;</div>
     <h2>Thank you!</h2>
-    <p>We're thrilled you had a great experience. Would you mind sharing it publicly? It helps other customers find us.</p>
-    <div class="link-row" id="positive-links"></div>
+    <p>Tap "Copy" below, then paste it when you post on each channel.</p>
+    <div id="comment-box" style="background:var(--ice);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13.5px;color:var(--navy);text-align:left;margin-bottom:10px;white-space:pre-wrap;"></div>
+    <button type="button" id="copy-btn" style="width:100%;font-family:'Inter',sans-serif;font-weight:600;font-size:13.5px;color:var(--navy);background:var(--ice);border:1px solid var(--line);border-radius:10px;padding:11px;cursor:pointer;margin-bottom:18px;">Copy comment</button>
+    <div class="link-row" id="channel-links"></div>
+    <button type="button" id="edit-link" style="display:block;width:100%;text-align:center;font-size:12.5px;color:var(--slate);margin-top:16px;text-decoration:underline;background:none;border:none;cursor:pointer;font-family:'Inter',sans-serif;">Edit your review</button>
   </div>
 
-  <div id="negative-step" class="branch negative hidden">
-    <div class="branch-icon">&#9993;</div>
-    <h2>Thanks for telling us</h2>
-    <p>We're sorry your experience wasn't great. A manager has been notified and will reach out directly to make it right.</p>
-    <div class="contact-row">
-      <a class="link-btn" id="whatsapp-link" href="#">WhatsApp us</a>
-      <a class="link-btn" id="email-link" href="#">Email us</a>
-    </div>
-  </div>
-
-  <div class="footer-note">Every response is recorded — nothing is deleted or hidden from our team.</div>
+  <div class="footer-note">Every response is recorded, and every customer sees the same channels above.</div>
 
 </div>
 
@@ -265,21 +258,18 @@
     entryName:     "entry.2053946006",
     entryComment:  "entry.1284492101",
 
-    // Threshold: ratings >= this go to the positive/public branch
-    positiveThreshold: 4,
-
-    // Public links shown for positive reviews
-    publicLinks: [
+    // Channels shown to every customer after they submit, regardless of rating.
+    // WhatsApp supports pre-filling the message text; the others open the
+    // page/profile itself since Google/Instagram/Facebook don't allow a
+    // website to post on a customer's behalf.
+    channelLinks: [
       { label: "Review us on Google", url: "https://www.google.com/search?q=Sleekblue+Media+Houz+Owerri" },
-      { label: "Follow us on Instagram", url: "https://www.instagram.com/sleekbluemediahouz/" },
-      { label: "Follow us on Facebook", url: "https://www.facebook.com/sleekbluemediahouz/" },
-      { label: "Message us on WhatsApp", url: "https://wa.me/2348065275264" },
+      { label: "Post on Instagram", url: "https://www.instagram.com/sleekbluemediahouz/" },
+      { label: "Post on Facebook", url: "https://www.facebook.com/sleekbluemediahouz/" },
+      { label: "Send on WhatsApp", url: "whatsapp" },
       { label: "Visit our website", url: "https://www.sleekbluemedia.com" }
     ],
-
-    // Private contact for negative reviews
-    whatsappNumber: "2348065275264",
-    email: "sleekbluemedia@gmail.com"
+    whatsappNumber: "2348065275264"
   };
   // =============================================================
 
@@ -344,23 +334,75 @@
 
     document.getElementById('form-step').classList.add('hidden');
 
-    if (selectedRating >= CONFIG.positiveThreshold) {
-      const container = document.getElementById('positive-links');
-      CONFIG.publicLinks.forEach(l => {
-        const a = document.createElement('a');
-        a.className = 'link-btn';
-        a.href = l.url;
-        a.target = '_blank';
-        a.rel = 'noopener';
-        a.textContent = l.label;
-        container.appendChild(a);
+    const textToCopy = comment && comment.trim().length > 0
+      ? comment.trim()
+      : `Great experience with Sleekblue Media Houz!`;
+
+    // Show the text visibly so the customer can see exactly what will
+    // be pasted, and can select it manually if the copy button ever fails.
+    document.getElementById('comment-box').textContent = textToCopy;
+
+    // Reliable copy function: tries the modern clipboard API first,
+    // falls back to the older execCommand trick (works in more
+    // browsers, including some in-app browsers that block the modern API).
+    function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text);
+      }
+      return new Promise((resolve, reject) => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          ok ? resolve() : reject(new Error('execCommand copy failed'));
+        } catch (e) {
+          document.body.removeChild(ta);
+          reject(e);
+        }
       });
-      document.getElementById('positive-step').classList.remove('hidden');
-    } else {
-      document.getElementById('whatsapp-link').href = `https://wa.me/${CONFIG.whatsappNumber}`;
-      document.getElementById('email-link').href = `mailto:${CONFIG.email}`;
-      document.getElementById('negative-step').classList.remove('hidden');
     }
+
+    const copyBtn = document.getElementById('copy-btn');
+    copyBtn.addEventListener('click', () => {
+      copyText(textToCopy)
+        .then(() => { copyBtn.textContent = "✓ Copied!"; })
+        .catch(() => { copyBtn.textContent = "Couldn't auto-copy — select the text above manually"; });
+    });
+
+    const container = document.getElementById('channel-links');
+    CONFIG.channelLinks.forEach(l => {
+      const a = document.createElement('a');
+      a.className = 'link-btn';
+      if (l.url === 'whatsapp') {
+        a.href = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(textToCopy)}`;
+      } else {
+        a.href = l.url;
+      }
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = l.label;
+      container.appendChild(a);
+    });
+    document.getElementById('thanks-step').classList.remove('hidden');
+
+    const editLink = document.getElementById('edit-link');
+    editLink.onclick = () => {
+      document.getElementById('thanks-step').classList.add('hidden');
+      document.getElementById('form-step').classList.remove('hidden');
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Submit feedback";
+      container.innerHTML = "";
+      document.getElementById('comment-box').textContent = "";
+      copyBtn.textContent = "Copy comment";
+      // name, comment, and star selection are left exactly as the
+      // customer had them, ready to change and resubmit.
+    };
   });
 </script>
 
