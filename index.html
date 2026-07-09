@@ -94,6 +94,26 @@
   .star svg{width:100%;height:100%;}
   .star.filled{color:var(--gold);}
   .star:hover{transform:scale(1.08);}
+  @keyframes shake{
+    10%,90%{transform:translateX(-1px);}
+    20%,80%{transform:translateX(2px);}
+    30%,50%,70%{transform:translateX(-4px);}
+    40%,60%{transform:translateX(4px);}
+  }
+  .stars.shake{animation:shake 0.5s;}
+  .rating-label.error{
+    background:#FDECEC;
+    color:#D64545;
+    border-radius:8px;
+    padding:8px 10px;
+    font-weight:600;
+    animation:pop-in 0.25s ease;
+  }
+  @keyframes pop-in{
+    0%{transform:scale(0.9);opacity:0;}
+    60%{transform:scale(1.03);}
+    100%{transform:scale(1);opacity:1;}
+  }
   .rating-label{
     text-align:center;
     font-size:13px;
@@ -231,7 +251,7 @@
     <label class="field-label" for="comment">Tell us more (optional)</label>
     <textarea id="comment" placeholder="What stood out, or what could we do better?"></textarea>
 
-    <button class="submit" id="submit-btn" disabled>Submit feedback</button>
+    <button class="submit" id="submit-btn">Submit feedback</button>
   </div>
 
   <div id="thanks-step" class="branch hidden">
@@ -243,8 +263,6 @@
     <div class="link-row" id="channel-links"></div>
     <button type="button" id="edit-link" style="display:block;width:100%;text-align:center;font-size:12.5px;color:var(--slate);margin-top:16px;text-decoration:underline;background:none;border:none;cursor:pointer;font-family:'Inter',sans-serif;">Edit your review</button>
   </div>
-
-  <div class="footer-note">Every response is recorded, and every customer sees the same channels above.</div>
 
 </div>
 
@@ -285,14 +303,22 @@
       selectedRating = parseInt(star.dataset.value, 10);
       stars.forEach(s => s.classList.toggle('filled', parseInt(s.dataset.value,10) <= selectedRating));
       ratingLabel.textContent = labels[selectedRating];
-      submitBtn.disabled = false;
+      ratingLabel.classList.remove('error');
       const warmth = selectedRating / 5;
       body.style.background = `linear-gradient(180deg, rgba(232,163,61,${warmth*0.06}) 0%, #F5F8FC 260px)`;
     });
   });
 
   submitBtn.addEventListener('click', () => {
-    if (!selectedRating) return;
+    if (!selectedRating) {
+      ratingLabel.textContent = "⚠ Please select a star rating before submitting";
+      ratingLabel.classList.add('error');
+      document.getElementById('stars').classList.remove('shake');
+      // restart animation even if clicked multiple times in a row
+      void document.getElementById('stars').offsetWidth;
+      document.getElementById('stars').classList.add('shake');
+      return;
+    }
     submitBtn.disabled = true;
     submitBtn.textContent = "Sending...";
 
@@ -397,6 +423,7 @@
       document.getElementById('form-step').classList.remove('hidden');
       submitBtn.disabled = false;
       submitBtn.textContent = "Submit feedback";
+      ratingLabel.classList.remove('error');
       container.innerHTML = "";
       document.getElementById('comment-box').textContent = "";
       copyBtn.textContent = "Copy comment";
